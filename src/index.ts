@@ -384,7 +384,8 @@ function extractChallenge(payload: unknown): PendingChallenge {
     if (!payload || typeof payload !== 'object') return {};
     const p = payload as Record<string, unknown>;
     return {
-        type: typeof p.challenge_type === 'string' ? p.challenge_type : undefined,
+        type:
+            typeof p.challenge_type === 'string' ? p.challenge_type : undefined,
         next_step: typeof p.next_step === 'string' ? p.next_step : undefined,
         browser_url:
             typeof p.browser_url === 'string' ? p.browser_url : undefined,
@@ -457,9 +458,11 @@ async function handleVerify(
         payload.otp = otp.trim();
     }
     await postCliAuth('verify', payload, accessToken);
-    const { pendingEmail: _e, pendingChallenge: _c, ...rest } = loadState(
-        BASE_MCP_URL
-    );
+    const {
+        pendingEmail: _e,
+        pendingChallenge: _c,
+        ...rest
+    } = loadState(BASE_MCP_URL);
     saveState(BASE_MCP_URL, { ...rest, email });
     formatter.info(`Signed in as ${email}.`);
 }
@@ -603,10 +606,7 @@ Privacy: https://www.bitrefill.com/privacy`;
         .description(
             'Emit a JSON manifest describing all commands and their schemas.'
         )
-        .option(
-            '-o, --output <file>',
-            'Write JSON to a file instead of stdout'
-        )
+        .option('-o, --output <file>', 'Write JSON to a file instead of stdout')
         .action((opts: { output?: string }) => {
             const manifest = buildManifest({
                 tools,
@@ -697,8 +697,17 @@ Privacy: https://www.bitrefill.com/privacy`;
                 'Optional OTP/TOTP code if your account requires a second factor.'
             )
             .action(
-                async (opts: { email?: string; code: string; otp?: string }) => {
-                    await handleVerify(formatter, opts.code, opts.otp, opts.email);
+                async (opts: {
+                    email?: string;
+                    code: string;
+                    otp?: string;
+                }) => {
+                    await handleVerify(
+                        formatter,
+                        opts.code,
+                        opts.otp,
+                        opts.email
+                    );
                 }
             );
     }

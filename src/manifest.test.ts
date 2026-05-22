@@ -40,7 +40,9 @@ describe('buildManifest', () => {
     });
 
     it('shows login/verify when unregistered and logout when registered', () => {
-        const names = (identity: Parameters<typeof buildManifest>[0]['identity']) =>
+        const names = (
+            identity: Parameters<typeof buildManifest>[0]['identity']
+        ) =>
             buildManifest({
                 tools: [],
                 identity,

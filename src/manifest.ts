@@ -175,7 +175,8 @@ function buildBuiltinCommands(identity: ManifestIdentity): ManifestCommand[] {
             {
                 name: 'verify',
                 kind: 'cli-builtin',
-                description: 'Verify your email code and optionally provide OTP.',
+                description:
+                    'Verify your email code and optionally provide OTP.',
                 input_schema: {
                     type: 'object',
                     properties: {
