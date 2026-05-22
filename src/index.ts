@@ -31,7 +31,7 @@ import { buildManifest } from './manifest.js';
 import { runInit } from './init.js';
 import { BASE_MCP_URL, IS_DEFAULT_BASE_MCP_URL } from './config.js';
 
-const CLI_VERSION = '0.2.0-beta.0';
+import { VERSION } from './version.js';
 
 /** Subcommands defined by the CLI; MCP tools with the same name are skipped. */
 const RESERVED_TOOL_NAMES = new Set([
@@ -218,7 +218,7 @@ async function createMcpClient(
     const connectOnce = async () => {
         const client = new Client({
             name: 'bitrefill-cli',
-            version: CLI_VERSION,
+            version: VERSION,
         });
         client.onerror = suppressNoise;
         const transport = new StreamableHTTPClientTransport(new URL(url), {
@@ -557,7 +557,7 @@ Privacy: https://www.bitrefill.com/privacy`;
     const program = new Command()
         .name('bitrefill')
         .description(description)
-        .version(CLI_VERSION)
+        .version(VERSION)
         .option(
             '--json',
             'Output raw JSON (TOON decoded); use with jq. Non-result messages go to stderr.'
@@ -591,7 +591,7 @@ Privacy: https://www.bitrefill.com/privacy`;
                     tools,
                     identity,
                     mcpUrl: BASE_MCP_URL,
-                    cliVersion: CLI_VERSION,
+                    cliVersion: VERSION,
                 }),
             });
             if (opts.output) {
@@ -612,7 +612,7 @@ Privacy: https://www.bitrefill.com/privacy`;
                 tools,
                 identity,
                 mcpUrl: BASE_MCP_URL,
-                cliVersion: CLI_VERSION,
+                cliVersion: VERSION,
             });
             if (opts.output) {
                 fs.writeFileSync(
