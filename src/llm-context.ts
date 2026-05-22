@@ -9,6 +9,8 @@ export interface GenerateLlmContextOptions {
     mcpUrl?: string;
     /** CLI program name (default `bitrefill`). */
     programName?: string;
+    /** Optional structured manifest; embedded as a fenced JSON appendix when present. */
+    manifest?: unknown;
 }
 
 function sanitizeMcpUrlForDocs(url: string): string {
@@ -182,7 +184,7 @@ export function generateLlmContextMarkdown(
         lines.push('## Connection');
         lines.push('');
         lines.push(
-            `- MCP URL used for this run: \`${sanitizeMcpUrlForDocs(options.mcpUrl)}\` (override with \`MCP_URL\` or \`--api-key\` / \`BITREFILL_API_KEY\`).`
+            `- MCP URL used for this run: \`${sanitizeMcpUrlForDocs(options.mcpUrl)}\` (override with \`MCP_URL\` or \`BITREFILL_API_KEY\`).`
         );
         lines.push('');
     }
@@ -228,6 +230,21 @@ export function generateLlmContextMarkdown(
         lines.push('```');
         lines.push('');
         lines.push('---');
+        lines.push('');
+    }
+
+    if (options?.manifest !== undefined) {
+        lines.push('## Manifest');
+        lines.push('');
+        lines.push(
+            'Programmatic agents can extract the JSON block between the markers below.'
+        );
+        lines.push('');
+        lines.push('<!-- manifest:begin -->');
+        lines.push('```json');
+        lines.push(JSON.stringify(options.manifest, null, 2));
+        lines.push('```');
+        lines.push('<!-- manifest:end -->');
         lines.push('');
     }
 

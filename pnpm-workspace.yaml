@@ -1,0 +1,2 @@
+overrides:
+  mcp-oauth-server: link:../../dev/mcpoauth
