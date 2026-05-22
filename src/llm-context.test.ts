@@ -62,6 +62,27 @@ describe('generateLlmContextMarkdown', () => {
         expect(md.indexOf('`alpha`')).toBeLessThan(md.indexOf('`zebra`'));
     });
 
+    it('embeds the manifest as a fenced JSON block between markers when provided', () => {
+        const manifest = { manifest_version: 1, commands: [] };
+        const md = generateLlmContextMarkdown([], { manifest });
+
+        expect(md).toContain('## Manifest');
+        expect(md).toContain('<!-- manifest:begin -->');
+        expect(md).toContain('<!-- manifest:end -->');
+        expect(md).toContain('"manifest_version": 1');
+
+        const begin = md.indexOf('<!-- manifest:begin -->');
+        const end = md.indexOf('<!-- manifest:end -->');
+        const block = md.slice(begin, end);
+        expect(block).toContain('```json');
+    });
+
+    it('omits the manifest section when no manifest is supplied', () => {
+        const md = generateLlmContextMarkdown([]);
+        expect(md).not.toContain('## Manifest');
+        expect(md).not.toContain('<!-- manifest:begin -->');
+    });
+
     it('includes output schema when present', () => {
         const tools: Tool[] = [
             {
