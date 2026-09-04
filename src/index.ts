@@ -29,6 +29,7 @@ import { buildOptionsForTool, parseToolArgs } from './tools.js';
 import { generateLlmContextMarkdown } from './llm-context.js';
 import { buildManifest } from './manifest.js';
 import { runInit } from './init.js';
+import { detectInitInvocation } from './argv.js';
 import { BASE_MCP_URL, IS_DEFAULT_BASE_MCP_URL } from './config.js';
 
 import { VERSION } from './version.js';
@@ -247,13 +248,6 @@ Set up the CLI: register with OpenClaw.
 Options:
   --openclaw          Force OpenClaw integration even if not auto-detected
   -h, --help          Display help for command`;
-
-function detectInitInvocation(): { isInit: boolean; hasHelp: boolean } {
-    const isInit = process.argv.some((arg, i) => arg === 'init' && i >= 2);
-    const hasHelp =
-        process.argv.includes('--help') || process.argv.includes('-h');
-    return { isInit, hasHelp };
-}
 
 async function handleInit(): Promise<void> {
     const formatter = createOutputFormatter(resolveJsonMode());
@@ -484,7 +478,7 @@ function getClientId(serverUrl: string): string | undefined {
 // --- Main ---
 
 async function main(): Promise<void> {
-    const init = detectInitInvocation();
+    const init = detectInitInvocation(process.argv);
     if (init.isInit && init.hasHelp) {
         console.log(INIT_HELP);
         return;
