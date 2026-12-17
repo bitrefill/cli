@@ -1,2 +1,6 @@
 overrides:
   mcp-oauth-server: link:../../dev/mcpoauth
+# Refuse a version published with weaker provenance than the versions before it: the usual
+# signature of a publish from a stolen npm token. Exclude a false positive by exact version only,
+# after checking the release is genuine.
+trustPolicy: no-downgrade
