@@ -18,7 +18,10 @@ export function coerceValue(raw: string, prop: JsonSchemaProperty): unknown {
         case 'number':
         case 'integer': {
             const n = Number(raw);
-            if (Number.isNaN(n)) throw new Error('Must be a number');
+            if (!raw.trim() || !Number.isFinite(n))
+                throw new Error('Must be a number');
+            if (prop.type === 'integer' && !Number.isSafeInteger(n))
+                throw new Error('Must be a safe integer');
             return n;
         }
         case 'boolean':

@@ -12,7 +12,9 @@ describe('optionKey', () => {
 describe('coerceValue', () => {
     it('coerces numbers and integers', () => {
         expect(coerceValue('42', { type: 'number' })).toBe(42);
+        expect(coerceValue('1.5', { type: 'number' })).toBe(1.5);
         expect(coerceValue('3', { type: 'integer' })).toBe(3);
+        expect(coerceValue('0', { type: 'integer' })).toBe(0);
     });
 
     it('rejects invalid numbers', () => {
@@ -20,6 +22,17 @@ describe('coerceValue', () => {
             'Must be a number'
         );
     });
+
+    it.each(['', '  ', 'Infinity', '-Infinity', '1e309'])(
+        'rejects %j instead of sending zero or null',
+        (raw) => {
+            for (const type of ['number', 'integer']) {
+                expect(() => coerceValue(raw, { type })).toThrow(
+                    'Must be a number'
+                );
+            }
+        }
+    );
 
     it('coerces booleans', () => {
         expect(coerceValue('true', { type: 'boolean' })).toBe(true);
@@ -68,6 +81,15 @@ describe('parseToolArgs', () => {
         const args = parseToolArgs({ count: '1' }, tool);
         expect(args).toEqual({ count: 1 });
     });
+
+    it.each(['1.5', '9007199254740993'])(
+        'rejects %s for an integer option',
+        (count) => {
+            expect(() => parseToolArgs({ count }, tool)).toThrow(
+                'Must be a safe integer'
+            );
+        }
+    );
 
     it('returns empty object when tool has no properties', () => {
         const noProps: Tool = {
