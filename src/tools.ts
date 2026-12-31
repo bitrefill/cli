@@ -17,8 +17,16 @@ export function coerceValue(raw: string, prop: JsonSchemaProperty): unknown {
     switch (prop.type) {
         case 'number':
         case 'integer': {
-            const n = Number(raw);
-            if (Number.isNaN(n)) throw new Error('Must be a number');
+            const value = raw.trim();
+            const n = Number(value);
+            if (!value || !Number.isFinite(n))
+                throw new Error('Must be a number');
+            // Number() can round a fractional input to a safe integer.
+            if (
+                prop.type === 'integer' &&
+                (!/^[+-]?\d+$/.test(value) || !Number.isSafeInteger(n))
+            )
+                throw new Error('Must be a safe integer in decimal notation');
             return n;
         }
         case 'boolean':
