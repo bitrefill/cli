@@ -82,14 +82,29 @@ describe('parseToolArgs', () => {
         expect(args).toEqual({ count: 1 });
     });
 
-    it.each(['1.5', '9007199254740993'])(
-        'rejects %s for an integer option',
-        (count) => {
-            expect(() => parseToolArgs({ count }, tool)).toThrow(
-                'Must be a safe integer'
-            );
-        }
-    );
+    it.each<[string, number]>([
+        ['-2', -2],
+        [' +003 ', 3],
+        ['9007199254740991', Number.MAX_SAFE_INTEGER],
+        ['-9007199254740991', Number.MIN_SAFE_INTEGER],
+    ])('accepts %s for an integer option', (count, expected) => {
+        expect(parseToolArgs({ count }, tool)).toEqual({ count: expected });
+    });
+
+    it.each([
+        '1.5',
+        '9007199254740992',
+        '-9007199254740992',
+        '9007199254740990.9',
+        '0.99999999999999999',
+        '1e-324',
+        '1e2',
+        '0x10',
+    ])('rejects %s for an integer option', (count) => {
+        expect(() => parseToolArgs({ count }, tool)).toThrow(
+            'Must be a safe integer'
+        );
+    });
 
     it('returns empty object when tool has no properties', () => {
         const noProps: Tool = {
